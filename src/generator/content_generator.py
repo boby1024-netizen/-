@@ -30,12 +30,26 @@ def generate_for_platform(cfg: dict, topic: str, platform: str) -> dict:
     )
     user = PLATFORM_PROMPTS[platform].format(topic=topic, **_prompt_vars(cfg, platform))
 
-    message = _client().messages.create(
-        model=cfg["generation"]["model"],
-        max_tokens=cfg["generation"]["max_tokens"],
-        system=system,
-        messages=[{"role": "user", "content": user}],
-    )
+    try:
+        message = _client().messages.create(
+            model=cfg["generation"]["model"],
+            max_tokens=cfg["generation"]["max_tokens"],
+            system=system,
+            messages=[{"role": "user", "content": user}],
+        )
+    except anthropic.AuthenticationError:
+        raise SystemExit(
+            "❌ API 키가 유효하지 않습니다.\n"
+            "   .env의 ANTHROPIC_API_KEY를 확인하세요. (PLAYBOOK.md 2-1장)"
+        )
+    except anthropic.BadRequestError as e:
+        if "credit balance" in str(e):
+            raise SystemExit(
+                "❌ Anthropic 크레딧 잔액이 부족합니다.\n"
+                "   https://console.anthropic.com → Plans & Billing에서 크레딧을 충전하세요.\n"
+                "   (최소 $5 충전이면 텍스트 콘텐츠 수백 개 생성 가능)"
+            )
+        raise
     text = message.content[0].text.strip()
     # 모델이 코드블록으로 감쌌을 경우 벗겨냄
     if text.startswith("```"):

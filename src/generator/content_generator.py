@@ -50,13 +50,36 @@ def generate_for_platform(cfg: dict, topic: str, platform: str) -> dict:
                 "   (최소 $5 충전이면 텍스트 콘텐츠 수백 개 생성 가능)"
             )
         raise
-    text = message.content[0].text.strip()
+    # thinking 블록 등을 건너뛰고 텍스트 블록만 추출
+    text = "".join(b.text for b in message.content if b.type == "text").strip()
     # 모델이 코드블록으로 감쌌을 경우 벗겨냄
     if text.startswith("```"):
         text = text.split("```")[1]
         if text.startswith("json"):
             text = text[4:]
+        text = text.strip()
+
+    # 블로그류는 긴 HTML 때문에 JSON이 잘 깨지므로 구분자 형식 사용
+    if platform in ("naver_blog", "tistory"):
+        return _parse_blog(text)
     return json.loads(text)
+
+
+def _parse_blog(text: str) -> dict:
+    """TITLE:/TAGS:/BODY: 구분자 형식 응답을 파싱."""
+    title, tags, body_lines, in_body = "", [], [], False
+    for line in text.splitlines():
+        if in_body:
+            body_lines.append(line)
+        elif line.startswith("TITLE:"):
+            title = line[6:].strip()
+        elif line.startswith("TAGS:"):
+            tags = [t.strip() for t in line[5:].split(",") if t.strip()]
+        elif line.startswith("BODY:"):
+            in_body = True
+    if not title or not body_lines:
+        raise ValueError(f"블로그 응답 파싱 실패 — 형식이 어긋났습니다:\n{text[:300]}")
+    return {"title": title, "tags": tags, "html": "\n".join(body_lines).strip()}
 
 
 def generate_all(cfg: dict, topic: str) -> list[tuple[str, int]]:

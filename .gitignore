@@ -24,3 +24,9 @@ output/drafts/*
 .DS_Store
 .idea/
 .vscode/
+
+# Next.js portfolio
+portfolio/node_modules/
+portfolio/.next/
+portfolio/out/
+portfolio/.env*.local

@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "../styles/pretendard.css";
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Palette: neutral off-black / off-white base + a single vermilion accent.
+   One accent for the whole page. One radius scale (6px) for every surface.
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  --f-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+
+  --c-bg: #fbfbfa;
+  --c-surface: #f3f3f0;
+  --c-ink: #16161a;
+  --c-muted: #5e5e66;
+  --c-line: #e2e2dd;
+  --c-accent: #c93a20;
+  --c-accent-strong: #a82f19;
+  --c-on-accent: #ffffff;
+  --c-shadow: 22 22 26;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #0c0c0e;
+    --c-surface: #16161a;
+    --c-ink: #f2f2ef;
+    --c-muted: #a0a0a8;
+    --c-line: #26262c;
+    --c-accent: #ff6b4a;
+    --c-accent-strong: #ff8768;
+    --c-on-accent: #16161a;
+    --c-shadow: 0 0 0;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--f-sans);
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-strong: var(--c-accent-strong);
+  --color-on-accent: var(--c-on-accent);
+
+  --radius-base: 6px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--f-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* Korean display type reads tighter at large sizes; numerals stay aligned. */
+  h1, h2, h3 {
+    letter-spacing: -0.03em;
+    font-feature-settings: "tnum";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+}
+
+@utility tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
